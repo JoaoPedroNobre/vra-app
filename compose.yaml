@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: vra
+      POSTGRES_USER: vra_local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vra_local -d vra"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  carga:
+    image: postgres:17-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &conexao
+      PGHOST: db
+      PGDATABASE: vra
+      PGUSER: vra_local
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo .env}
+    working_dir: /projeto
+    volumes:
+      - ./dados:/projeto/dados:ro
+      - ./sql:/projeto/sql:ro
+    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-f", "sql/inicializar.sql"]
+  app:
+    build: .
+    environment: *conexao
+    depends_on:
+      carga:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APP_PORT:-8501}:8501"
+volumes:
+  pgdata:
