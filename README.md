@@ -32,23 +32,6 @@ Em **Análises**, escolha a pergunta e abra **Ver SQL** para consultar o código
 | Dias com mais registros | 28/08/2026 tem 2.965 registros. A referência é a partida prevista ou, na ausência dela, a real. |
 | Diferença média entre horários | Para os 83.225 realizados com os quatro horários, real menos previsto resulta em +7,90 min na partida e +5,06 min na chegada. |
 
-## Publicar no GitHub e usar em outro computador
-
-Crie um repositório vazio no GitHub. Use **esta pasta**, com `compose.yaml` em sua raiz, como repositório. Dentro dela, após preencher `.env`, execute os comandos abaixo. Substitua `SEU_USUARIO` e `SEU_REPOSITORIO` pelos valores reais.
-
-```bash
-git init -b main
-git add .
-git status --short
-git commit -m "Aplicação VRA com Streamlit e PostgreSQL"
-git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
-git push -u origin main
-```
-
-Na revisão do `git status`, devem aparecer `.env.example`, `sql/`, `dados/`, o código e os arquivos do Docker. O `.gitignore` exclui `.env`. Faça login no GitHub quando solicitado pelo Git.
-
-No outro computador, com Git e Docker instalados, execute `git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git`, entre na pasta clonada e siga os passos de **Executar com Docker**. Cada computador recebe seu próprio banco. Os dados de partida vêm do CSV incluído no repositório. Alterações posteriores ficam no volume local de cada máquina.
-
 ## Dados e configuração
 
 `dados/vra_importacao.csv` é a cópia preparada de `VRA_20268.csv`, do conjunto [Voo Regular Ativo da ANAC](https://www.anac.gov.br/acesso-a-informacao/dados-abertos/areas-de-atuacao/voos-e-operacoes-aereas/voo-regular-ativo-vra). A preparação substituiu a linha de metadados e o cabeçalho original pelos nomes usados na carga. Os registros foram preservados, inclusive a duplicata da fonte. Os scripts em `sql/` convertem o literal `null` nos horários e preenchem os cadastros antes de inserir as ocorrências.
